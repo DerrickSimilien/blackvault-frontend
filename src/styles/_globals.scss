@@ -617,12 +617,18 @@ body::before {
   --bv-ring-glow-hover: drop-shadow(0 0 11px rgba(179, 139, 255, 0.95));
 
   .scan-card,
-  .xt__card {
+  .xt__card,
+  .recent-item,
+  .welcome__badge,
+  .welcome__right .theme-toggle {
     position: relative;
   }
 
   .scan-card::before,
   .xt__card::before,
+  .recent-item::before,
+  .welcome__badge::before,
+  .welcome__right .theme-toggle::before,
   .sidebar::before,
   .mobile-nav::before {
     content: '';
@@ -647,6 +653,13 @@ body::before {
   .xt__card--device::before { animation-delay: -1.5s; }
   .scan-card:nth-child(3)::before { animation-delay: -3s; }
   .scan-card:nth-child(4)::before { animation-delay: -4s; }
+  .recent-item:nth-child(3n+2)::before { animation-delay: -1.5s; }
+  .recent-item:nth-child(3n)::before { animation-delay: -3s; }
+  .welcome__badge::before { animation-delay: -2s; }
+
+  // small pieces get a slightly faster, thinner outline
+  .welcome__badge::before,
+  .welcome__right .theme-toggle::before { padding: 1.5px; animation-duration: 3.5s; }
 
   // the sidebar / tab bar edge is long, so give it a slower, square-cornered ring
   .mobile-nav::before {
@@ -679,7 +692,10 @@ body::before {
 
   // hover / tap: solid outline + glow
   .scan-card:hover::before, .scan-card:active::before,
-  .xt__card:hover::before, .xt__card:active::before {
+  .xt__card:hover::before, .xt__card:active::before,
+  .recent-item:hover::before, .recent-item:active::before,
+  .welcome__badge:hover::before,
+  .welcome__right .theme-toggle:hover::before {
     padding: 3px;
     background: var(--bv-ring-full);
     filter: var(--bv-ring-glow-hover);
@@ -689,6 +705,9 @@ body::before {
   @media (prefers-reduced-motion: reduce) {
     .scan-card::before,
     .xt__card::before,
+    .recent-item::before,
+    .welcome__badge::before,
+    .welcome__right .theme-toggle::before,
     .sidebar::before,
     .mobile-nav::before { animation: none; }
   }
@@ -713,7 +732,10 @@ body::before {
   --bv-ring-glow-hover: drop-shadow(0 0 9px rgba(0, 0, 0, 0.75));
 
   .scan-card:hover, .scan-card:active,
-  .xt__card:hover, .xt__card:active {
+  .xt__card:hover, .xt__card:active,
+  .recent-item:hover, .recent-item:active,
+  .welcome__badge:hover,
+  .welcome__right .theme-toggle:hover {
     border-color: rgba(0, 0, 0, 0.9) !important;
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.85),
@@ -725,7 +747,10 @@ body::before {
 // ── NIGHT MODE: soft rainbow glow around the hovered card ──
 html:not([data-theme="light"]) .dashboard {
   .scan-card:hover, .scan-card:active,
-  .xt__card:hover, .xt__card:active {
+  .xt__card:hover, .xt__card:active,
+  .recent-item:hover, .recent-item:active,
+  .welcome__badge:hover,
+  .welcome__right .theme-toggle:hover {
     box-shadow:
       0 0 22px rgba(179, 139, 255, 0.35),
       0 0 44px rgba(255, 91, 214, 0.18);
