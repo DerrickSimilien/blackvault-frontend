@@ -14,7 +14,7 @@ import { ThemeService } from '../../core/theme.service';
       type="button"
       class="theme-toggle"
       [class.theme-toggle--light]="themeService.theme() === 'light'"
-      (click)="themeService.toggle()"
+      (click)="switchTheme()"
       [attr.aria-label]="themeService.theme() === 'light' ? 'Switch to night mode (lock)' : 'Switch to day mode (unlock)'"
       [attr.title]="themeService.theme() === 'light' ? 'Switch to night mode' : 'Switch to day mode'"
     >
@@ -42,4 +42,15 @@ import { ThemeService } from '../../core/theme.service';
 })
 export class ThemeToggleComponent {
   themeService = inject(ThemeService);
+
+  /** Swap themes with transitions/animations paused so it feels instant. */
+  switchTheme(): void {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    this.themeService.toggle();
+    // Let the browser paint the new theme once, then turn animations back on.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setTimeout(() => root.classList.remove('theme-switching'), 60)),
+    );
+  }
 }

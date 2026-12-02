@@ -578,3 +578,110 @@ body::before {
 @media (pointer: coarse) {
   button, [role='button'], a.btn { min-height: 40px; }
 }
+
+// ── DASHBOARD (DAY MODE): TRAVELING BLACK GLOW OUTLINE ──────
+// A black comet circles the edge of the scan cards and the left sidebar.
+// Hovering a card turns it into a solid glowing black outline.
+@property --bv-ring {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes bvRingSpin {
+  to { --bv-ring: 360deg; }
+}
+
+[data-theme="light"] .dashboard {
+  .scan-card,
+  .xt__card {
+    position: relative;
+  }
+
+  .scan-card::before,
+  .xt__card::before,
+  .sidebar::before,
+  .mobile-nav::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 2px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--bv-ring),
+      transparent 0deg,
+      transparent 215deg,
+      rgba(0, 0, 0, 0.35) 285deg,
+      #000 350deg,
+      transparent 360deg
+    );
+    // keep only the border ring, hide the middle
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.55));
+    animation: bvRingSpin 4.5s linear infinite;
+    transition: padding 0.25s ease, filter 0.25s ease;
+  }
+
+  // stagger so they don't all move in lockstep
+  .scan-card:nth-child(2)::before,
+  .xt__card--device::before { animation-delay: -1.5s; }
+  .scan-card:nth-child(3)::before { animation-delay: -3s; }
+  .scan-card:nth-child(4)::before { animation-delay: -4s; }
+
+  // the sidebar's edge is tall, so give it a slower, square-cornered ring
+  .sidebar::before,
+  .mobile-nav::before {
+    border-radius: 0;
+    inset: 0;
+    z-index: 3;
+    animation-duration: 9s;
+  }
+
+  // hover: full black outline + glow
+  .scan-card:hover, .scan-card:active,
+  .xt__card:hover, .xt__card:active {
+    border-color: rgba(0, 0, 0, 0.9) !important;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.85),
+      0 0 18px rgba(0, 0, 0, 0.38),
+      0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  .scan-card:hover::before, .scan-card:active::before,
+  .xt__card:hover::before, .xt__card:active::before {
+    padding: 3px;
+    background: conic-gradient(
+      from var(--bv-ring),
+      #000 0deg,
+      rgba(0, 0, 0, 0.55) 120deg,
+      #000 240deg,
+      rgba(0, 0, 0, 0.55) 300deg,
+      #000 360deg
+    );
+    filter: drop-shadow(0 0 9px rgba(0, 0, 0, 0.75));
+    animation-duration: 2.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scan-card::before,
+    .xt__card::before,
+    .sidebar::before,
+    .mobile-nav::before { animation: none; }
+  }
+}
+
+// ── FAST DAY/NIGHT SWITCH ───────────────────────────────────
+// The theme toggle adds .theme-switching for a split second. Switching colours
+// on hundreds of elements AND animating each one makes the swap stutter, so
+// everything changes instantly and animations are paused until it's done.
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
