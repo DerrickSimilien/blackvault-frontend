@@ -579,9 +579,11 @@ body::before {
   button, [role='button'], a.btn { min-height: 40px; }
 }
 
-// ── DASHBOARD (DAY MODE): TRAVELING BLACK GLOW OUTLINE ──────
-// A black comet circles the edge of the scan cards and the left sidebar.
-// Hovering a card turns it into a solid glowing black outline.
+// ── DASHBOARD: TRAVELING GLOW OUTLINE ──────────────────────
+// Day mode   = a black comet circles the edge.
+// Night mode = a rainbow comet circles the edge.
+// Applies to the scan cards, the left sidebar (tablet/desktop) and the bottom
+// tab bar (phones). Hovering/tapping a card makes the outline solid and glowing.
 @property --bv-ring {
   syntax: '<angle>';
   inherits: false;
@@ -592,7 +594,25 @@ body::before {
   to { --bv-ring: 360deg; }
 }
 
-[data-theme="light"] .dashboard {
+.dashboard {
+  --bv-ring-comet: conic-gradient(
+    from var(--bv-ring),
+    transparent 0deg,
+    transparent 200deg,
+    rgba(124, 247, 255, 0.55) 235deg,
+    #7cf7ff 262deg,
+    #b38bff 292deg,
+    #ff5bd6 322deg,
+    #ffd36a 348deg,
+    transparent 360deg
+  );
+  --bv-ring-full: conic-gradient(
+    from var(--bv-ring),
+    #7cf7ff, #b38bff, #ff5bd6, #ffd36a, #00e887, #7cf7ff
+  );
+  --bv-ring-glow: drop-shadow(0 0 6px rgba(179, 139, 255, 0.7));
+  --bv-ring-glow-hover: drop-shadow(0 0 11px rgba(179, 139, 255, 0.95));
+
   .scan-card,
   .xt__card {
     position: relative;
@@ -608,20 +628,13 @@ body::before {
     border-radius: inherit;
     padding: 2px;
     pointer-events: none;
-    background: conic-gradient(
-      from var(--bv-ring),
-      transparent 0deg,
-      transparent 215deg,
-      rgba(0, 0, 0, 0.35) 285deg,
-      #000 350deg,
-      transparent 360deg
-    );
+    background: var(--bv-ring-comet);
     // keep only the border ring, hide the middle
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
     mask-composite: exclude;
-    filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.55));
+    filter: var(--bv-ring-glow);
     animation: bvRingSpin 4.5s linear infinite;
     transition: padding 0.25s ease, filter 0.25s ease;
   }
@@ -632,7 +645,7 @@ body::before {
   .scan-card:nth-child(3)::before { animation-delay: -3s; }
   .scan-card:nth-child(4)::before { animation-delay: -4s; }
 
-  // the sidebar's edge is tall, so give it a slower, square-cornered ring
+  // the sidebar / tab bar edge is long, so give it a slower, square-cornered ring
   .sidebar::before,
   .mobile-nav::before {
     border-radius: 0;
@@ -641,28 +654,12 @@ body::before {
     animation-duration: 9s;
   }
 
-  // hover: full black outline + glow
-  .scan-card:hover, .scan-card:active,
-  .xt__card:hover, .xt__card:active {
-    border-color: rgba(0, 0, 0, 0.9) !important;
-    box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.85),
-      0 0 18px rgba(0, 0, 0, 0.38),
-      0 12px 32px rgba(15, 23, 42, 0.14) !important;
-  }
-
+  // hover / tap: solid outline + glow
   .scan-card:hover::before, .scan-card:active::before,
   .xt__card:hover::before, .xt__card:active::before {
     padding: 3px;
-    background: conic-gradient(
-      from var(--bv-ring),
-      #000 0deg,
-      rgba(0, 0, 0, 0.55) 120deg,
-      #000 240deg,
-      rgba(0, 0, 0, 0.55) 300deg,
-      #000 360deg
-    );
-    filter: drop-shadow(0 0 9px rgba(0, 0, 0, 0.75));
+    background: var(--bv-ring-full);
+    filter: var(--bv-ring-glow-hover);
     animation-duration: 2.2s;
   }
 
@@ -671,6 +668,43 @@ body::before {
     .xt__card::before,
     .sidebar::before,
     .mobile-nav::before { animation: none; }
+  }
+}
+
+// ── DAY MODE: swap the rainbow for black ──
+[data-theme="light"] .dashboard {
+  --bv-ring-comet: conic-gradient(
+    from var(--bv-ring),
+    transparent 0deg,
+    transparent 215deg,
+    rgba(0, 0, 0, 0.35) 285deg,
+    #000 350deg,
+    transparent 360deg
+  );
+  --bv-ring-full: conic-gradient(
+    from var(--bv-ring),
+    #000 0deg, rgba(0, 0, 0, 0.55) 120deg, #000 240deg, rgba(0, 0, 0, 0.55) 300deg, #000 360deg
+  );
+  --bv-ring-glow: drop-shadow(0 0 5px rgba(0, 0, 0, 0.55));
+  --bv-ring-glow-hover: drop-shadow(0 0 9px rgba(0, 0, 0, 0.75));
+
+  .scan-card:hover, .scan-card:active,
+  .xt__card:hover, .xt__card:active {
+    border-color: rgba(0, 0, 0, 0.9) !important;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.85),
+      0 0 18px rgba(0, 0, 0, 0.38),
+      0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  }
+}
+
+// ── NIGHT MODE: soft rainbow glow around the hovered card ──
+html:not([data-theme="light"]) .dashboard {
+  .scan-card:hover, .scan-card:active,
+  .xt__card:hover, .xt__card:active {
+    box-shadow:
+      0 0 22px rgba(179, 139, 255, 0.35),
+      0 0 44px rgba(255, 91, 214, 0.18);
   }
 }
 
