@@ -612,21 +612,51 @@ body::before {
     from var(--bv-ring),
     #7cf7ff, #b38bff, #ff5bd6, #ffd36a, #00e887, #7cf7ff
   );
-  --bv-ring-faint: rgba(179, 139, 255, 0.28);
+  --bv-ring-faint: rgba(179, 139, 255, 0.65);
+  --bv-ring-static: linear-gradient(135deg, rgba(124, 247, 255, 0.7), rgba(179, 139, 255, 0.7) 50%, rgba(255, 91, 214, 0.7));
   --bv-ring-glow: drop-shadow(0 0 6px rgba(179, 139, 255, 0.7));
   --bv-ring-glow-hover: drop-shadow(0 0 11px rgba(179, 139, 255, 0.95));
 
   .scan-card,
   .xt__card,
   .recent-item,
+  .trend-card,
+  .recent__empty,
   .welcome__badge,
   .welcome__right .theme-toggle {
     position: relative;
   }
 
+  // Full, always-on outline all the way around every piece. The comet (::before)
+  // travels on top of it.
+  .scan-card::after,
+  .xt__card::after,
+  .recent-item::after,
+  .trend-card::after,
+  .recent__empty::after,
+  .welcome__badge::after,
+  .welcome__right .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: var(--bv-ring-static);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  // the card's own overflow:hidden would clip a ring drawn outside it
+  .trend-card::before, .trend-card::after { inset: 0; }
+
   .scan-card::before,
   .xt__card::before,
   .recent-item::before,
+  .trend-card::before,
+  .recent__empty::before,
   .welcome__badge::before,
   .welcome__right .theme-toggle::before,
   .sidebar::before,
@@ -656,6 +686,8 @@ body::before {
   .recent-item:nth-child(3n+2)::before { animation-delay: -1.5s; }
   .recent-item:nth-child(3n)::before { animation-delay: -3s; }
   .welcome__badge::before { animation-delay: -2s; }
+  .trend-card::before { animation-delay: -1s; animation-duration: 8s; }
+  .recent__empty::before { animation-delay: -3s; animation-duration: 8s; }
 
   // small pieces get a slightly faster, thinner outline
   .welcome__badge::before,
@@ -685,7 +717,7 @@ body::before {
     position: absolute;
     inset: 8px;
     border-radius: 22px;
-    border: 1px solid var(--bv-ring-faint);
+    border: 1.5px solid var(--bv-ring-faint);
     pointer-events: none;
     z-index: 2;
   }
@@ -706,6 +738,8 @@ body::before {
     .scan-card::before,
     .xt__card::before,
     .recent-item::before,
+    .trend-card::before,
+    .recent__empty::before,
     .welcome__badge::before,
     .welcome__right .theme-toggle::before,
     .sidebar::before,
@@ -727,7 +761,8 @@ body::before {
     from var(--bv-ring),
     #000 0deg, rgba(0, 0, 0, 0.55) 120deg, #000 240deg, rgba(0, 0, 0, 0.55) 300deg, #000 360deg
   );
-  --bv-ring-faint: rgba(0, 0, 0, 0.22);
+  --bv-ring-faint: rgba(0, 0, 0, 0.7);
+  --bv-ring-static: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75));
   --bv-ring-glow: drop-shadow(0 0 5px rgba(0, 0, 0, 0.55));
   --bv-ring-glow-hover: drop-shadow(0 0 9px rgba(0, 0, 0, 0.75));
 
