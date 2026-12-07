@@ -46,6 +46,7 @@
     <p class="page-header__sub">Your complete scan history across all documents.</p>
   </div>
   <div class="page-header__actions">
+    <app-theme-toggle />
     <app-notifications />
 
     @if (!selectionMode()) {
@@ -199,8 +200,8 @@
                [class.scan-card--selection-mode]="selectionMode()"
                [routerLink]="selectionMode() ? null : ['/results', scan.scanId]"
                [style.border-color]="isSelected(scan.scanId)
-                 ? '#7cf7ff'
-                 : getRiskColor(scan.riskLevel) + '33'"
+                 ? 'var(--accent)'
+                 : getRiskBorder(scan.riskLevel)"
                (click)="selectionMode() ? toggleSelect($event, scan.scanId) : null">
 
             <!-- SELECTION CHECKBOX (selection mode) -->
@@ -272,25 +273,8 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="mobile-nav">
-    <button class="mobile-nav__item" routerLink="/dashboard">
-      <span class="mobile-nav__icon">⬡</span>
-      <span class="mobile-nav__label">Dashboard</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/scan/document">
-      <span class="mobile-nav__icon">📄</span>
-      <span class="mobile-nav__label">Scan</span>
-    </button>
-    <button class="mobile-nav__item mobile-nav__item--active">
-      <span class="mobile-nav__icon">📋</span>
-      <span class="mobile-nav__label">My Scans</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/settings">
-      <span class="mobile-nav__icon">⚙️</span>
-      <span class="mobile-nav__label">Settings</span>
-    </button>
-  </nav>
+  <!-- BOTTOM TAB BAR (phones only) -->
+  <app-mobile-nav />
 
 </div>
 

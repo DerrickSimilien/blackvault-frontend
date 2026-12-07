@@ -6,6 +6,8 @@ import { ScanService } from '../../core/scan.service';
 import { ToastService } from '../../core/toast.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { ScanReport } from '../results/results';
 
 type RiskFilter = 'all' | 'critical' | 'high' | 'medium' | 'low' | 'clean';
@@ -14,7 +16,7 @@ type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
 @Component({
   selector: 'app-my-scans',
   standalone: true,
-  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent],
+  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, MobileNavComponent],
   templateUrl: './my-scans.html',
   styleUrl: './my-scans.scss',
 })
@@ -53,12 +55,12 @@ export class MyScans implements OnInit {
   readonly skeletonItems = [1, 2, 3, 4, 5, 6];
 
   readonly riskFilters: { label: string; value: RiskFilter; color: string }[] = [
-    { label: 'All',      value: 'all',      color: 'rgba(255,255,255,0.4)' },
-    { label: 'Critical', value: 'critical', color: '#ff3b3b' },
-    { label: 'High',     value: 'high',     color: '#ff8c00' },
-    { label: 'Medium',   value: 'medium',   color: '#ffd36a' },
-    { label: 'Low',      value: 'low',      color: '#7cf7ff' },
-    { label: 'Clean',    value: 'clean',    color: '#00e887' },
+    { label: 'All',      value: 'all',      color: 'var(--text-3)' },
+    { label: 'Critical', value: 'critical', color: 'var(--risk-critical)' },
+    { label: 'High',     value: 'high',     color: 'var(--risk-high)' },
+    { label: 'Medium',   value: 'medium',   color: 'var(--risk-medium)' },
+    { label: 'Low',      value: 'low',      color: 'var(--risk-low)' },
+    { label: 'Clean',    value: 'clean',    color: 'var(--risk-clean)' },
   ];
 
   readonly sortOptions: { label: string; value: SortOption }[] = [
@@ -240,21 +242,24 @@ export class MyScans implements OnInit {
     }
   }
 
+  // Colours come from CSS variables so they stay readable in BOTH day and night mode
+  // (see the :host block at the top of my-scans.scss).
+  private riskVar(level: string): string {
+    return ['critical', 'high', 'medium', 'low', 'clean'].includes(level)
+      ? `var(--risk-${level})`
+      : 'var(--text)';
+  }
+
   getRiskColor(level: string): string {
-    const map: Record<string, string> = {
-      critical: '#ff3b3b', high: '#ff8c00',
-      medium: '#ffd36a', low: '#7cf7ff', clean: '#00e887',
-    };
-    return map[level] ?? '#fff';
+    return this.riskVar(level);
   }
 
   getRiskBg(level: string): string {
-    const map: Record<string, string> = {
-      critical: 'rgba(255,59,59,0.08)', high: 'rgba(255,140,0,0.08)',
-      medium: 'rgba(255,211,106,0.08)', low: 'rgba(124,247,255,0.08)',
-      clean: 'rgba(0,232,135,0.08)',
-    };
-    return map[level] ?? 'rgba(255,255,255,0.04)';
+    return `color-mix(in srgb, ${this.riskVar(level)} 12%, transparent)`;
+  }
+
+  getRiskBorder(level: string): string {
+    return `color-mix(in srgb, ${this.riskVar(level)} 40%, transparent)`;
   }
 
   async logout(): Promise<void> {
