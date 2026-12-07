@@ -145,7 +145,7 @@ export class PdfPreviewComponent implements OnDestroy {
       const root = this.scroller().nativeElement;
       this.observer = new IntersectionObserver(
         (entries) => this.onIntersect(entries),
-        { root, rootMargin: '400px 0px' },
+        { root, rootMargin: '200px 0px' },
       );
       this.lastWidth = root.clientWidth;
       this.resizeObserver = new ResizeObserver(() => {
@@ -178,7 +178,12 @@ export class PdfPreviewComponent implements OnDestroy {
         this.host().nativeElement.appendChild(el);
         this.pages.push(entry);
         this.observer.observe(el);
-        if (n === 1) this.state.set('ready');
+        if (n === 1) {
+          this.state.set('ready');
+          // Start drawing page 1 right away instead of waiting for the observer.
+          entry.visible = true;
+          void this.draw(entry, true);
+        }
       }
       this.state.set('ready');
     } catch (err) {
@@ -194,6 +199,7 @@ export class PdfPreviewComponent implements OnDestroy {
     this.resizeObserver?.disconnect();
     this.observer = null;
     this.resizeObserver = null;
+    this.queue = [];
     for (const p of this.pages) { p.task?.cancel(); p.proxy.cleanup(); }
     this.pages = [];
     const host = this.host?.()?.nativeElement;
@@ -234,7 +240,7 @@ export class PdfPreviewComponent implements OnDestroy {
       if (!p) continue;
       p.visible = e.isIntersecting;
       if (e.isIntersecting) {
-        void this.draw(p);
+        void this.draw(p, p.renderedScale === 0);
       } else if (p.renderedScale) {
         // Far away from the viewport: free the canvas memory.
         p.task?.cancel();
@@ -244,17 +250,40 @@ export class PdfPreviewComponent implements OnDestroy {
     }
   }
 
-  private draw(p: PageEntry): Promise<void> {
-    // Queue per page so two renders never use the same canvas at once.
-    p.busy = p.busy.then(() => this.drawNow(p)).catch(() => undefined);
-    return p.busy;
+  /** Pages waiting to be drawn. One is drawn at a time, lowest page number first. */
+  private queue: Array<{ p: PageEntry; quick: boolean }> = [];
+  private pumping = false;
+
+  private draw(p: PageEntry, quick = false): Promise<void> {
+    if (!this.queue.some((q) => q.p === p)) this.queue.push({ p, quick });
+    void this.pump();
+    return Promise.resolve();
   }
 
-  private async drawNow(p: PageEntry): Promise<void> {
-    if (!p.visible) return;
+  private async pump(): Promise<void> {
+    if (this.pumping) return;
+    this.pumping = true;
+    try {
+      while (this.queue.length) {
+        this.queue.sort((a, b) => a.p.num - b.p.num);
+        const job = this.queue.shift()!;
+        await this.drawNow(job.p, job.quick).catch(() => undefined);
+      }
+    } finally {
+      this.pumping = false;
+    }
+  }
+
+  /**
+   * quick = first paint of a page at normal sharpness so it appears fast;
+   * a sharper version replaces it a moment later on dense screens.
+   */
+  private async drawNow(p: PageEntry, quick = false): Promise<void> {
+    if (!p.visible || !this.pages.includes(p)) return;
+    if (quick && p.renderedScale > 0) return;
     const css = this.scaleFor(p);
-    // Phones/tablets have very dense screens; capping keeps rendering quick.
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const fullDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = quick ? 1 : fullDpr;
     const scale = css * dpr;
     if (Math.abs(scale - p.renderedScale) < 0.001) return;
 
@@ -277,5 +306,8 @@ export class PdfPreviewComponent implements OnDestroy {
     if (p.task !== task) return;
     p.el.replaceChildren(canvas);
     p.renderedScale = scale;
+    if (quick && fullDpr > 1) {
+      setTimeout(() => { if (p.visible) void this.draw(p); }, 250);
+    }
   }
 }
