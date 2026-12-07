@@ -297,6 +297,26 @@
 
 :host-context([data-theme='light']) .rb::after { opacity: 0.4; }
 
+// The "Analyzing…" box: rainbow in night mode (from .rb), black in day mode.
+.rb--scan::before { border-radius: 18px; }
+.rb--scan::after  { border-radius: 40px; }
+
+:host-context([data-theme='light']) .rb--scan {
+  &::before {
+    background: conic-gradient(
+      from var(--doc-angle, 0deg),
+      #000, rgba(0, 0, 0, 0.35) 120deg, #000 220deg, rgba(0, 0, 0, 0.35) 300deg, #000
+    );
+  }
+  &::after {
+    background: conic-gradient(
+      from var(--doc-angle, 0deg),
+      #000, rgba(0, 0, 0, 0.3) 120deg, #000 220deg, rgba(0, 0, 0, 0.3) 300deg, #000
+    );
+    opacity: 0.28;
+  }
+}
+
 @keyframes doc-spin {
   to { --doc-angle: 360deg; }
 }
