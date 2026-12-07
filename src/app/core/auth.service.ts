@@ -97,6 +97,17 @@ export class AuthService {
     }
   }
 
+  /**
+   * Firebase edits the signed-in user object IN PLACE (e.g. after a name change), so the
+   * signal still holds the same object and nothing on screen updates. Setting it to null and
+   * straight back makes every screen read the new values.
+   */
+  refreshCurrentUser(): void {
+    const user = firebaseAuth.currentUser;
+    this.currentUser.set(null);
+    this.currentUser.set(user);
+  }
+
   async loginWithGoogle(): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');

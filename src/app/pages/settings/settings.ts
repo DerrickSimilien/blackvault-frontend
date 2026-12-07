@@ -31,6 +31,7 @@ export class Settings implements OnInit {
   isSaving = signal(false);
   editingName = signal(false);
   newDisplayName = signal('');
+  nameError = signal('');
 
   // Password change state
   showPasswordSection = signal(false);
@@ -102,26 +103,53 @@ export class Settings implements OnInit {
   // ── NAME ─────────────────────────────────────────────────
   startEditingName(): void {
     this.newDisplayName.set(this.displayName());
+    this.nameError.set('');
     this.editingName.set(true);
   }
 
   cancelEditingName(): void {
     this.editingName.set(false);
     this.newDisplayName.set('');
+    this.nameError.set('');
   }
 
   async saveName(): Promise<void> {
-    const name = this.newDisplayName().trim();
-    if (!name) { this.toast.error('Display name cannot be empty.'); return; }
+    if (this.isSaving()) return;
+    const name = this.newDisplayName().trim().replace(/\s+/g, ' ');
+    this.nameError.set('');
+    if (!name) {
+      this.nameError.set('Display name cannot be empty.');
+      this.toast.error('Display name cannot be empty.');
+      return;
+    }
     const user = this.currentUser();
-    if (!user) return;
+    if (!user) {
+      this.nameError.set('You are not signed in. Please sign in again.');
+      return;
+    }
+    // Nothing changed: just close the editor.
+    if (name === (user.displayName ?? '')) {
+      this.editingName.set(false);
+      return;
+    }
+
     this.isSaving.set(true);
     try {
       await updateProfile(user, { displayName: name });
+      await user.reload().catch(() => undefined);
+      this.auth.refreshCurrentUser();          // make the new name show everywhere
       this.editingName.set(false);
       this.toast.success('Display name updated successfully.');
     } catch (err) {
-      this.toast.error('Failed to update display name.');
+      const code = (err as { code?: string })?.code ?? '';
+      const message =
+        code === 'auth/network-request-failed' ? 'Network problem. Check your connection and try again.' :
+        code === 'auth/requires-recent-login'   ? 'For security, please sign out and sign back in, then try again.' :
+        code === 'auth/too-many-requests'       ? 'Too many attempts. Please wait a moment and try again.' :
+        `Couldn't update your name${code ? ` (${code})` : ''}. Please try again.`;
+      console.error('Display name update failed:', err);
+      this.nameError.set(message);
+      this.toast.error(message);
     } finally {
       this.isSaving.set(false);
     }

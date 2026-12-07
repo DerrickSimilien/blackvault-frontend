@@ -83,7 +83,10 @@
                        [value]="newDisplayName()"
                        (input)="onNameInput($event)"
                        placeholder="Enter display name"
-                       maxlength="40"/>
+                       maxlength="40"
+                       autocomplete="name"
+                       (keydown.enter)="saveName()"
+                       (keydown.escape)="cancelEditingName()"/>
                 <button class="btn btn--primary btn--sm"
                         [disabled]="isSaving()"
                         (click)="saveName()">
@@ -93,6 +96,9 @@
                   Cancel
                 </button>
               </div>
+              @if (nameError()) {
+                <p class="profile-field__error" role="alert" style="margin:10px 0 0;font-size:0.82rem;line-height:1.5;color:#ff6b6b;text-align:center;">⚠️ {{ nameError() }}</p>
+              }
             </div>
           }
 
