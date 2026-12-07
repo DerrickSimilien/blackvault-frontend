@@ -598,7 +598,18 @@
   }
 }
 
-.analyze { margin-top: 2px; }
+.analyze {
+  margin-top: 2px;
+  position: relative;
+  z-index: 2;
+  min-height: 52px;
+  touch-action: manipulation;           // no 300ms tap delay, no double-tap zoom
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+
+  &:active:not(:disabled) { transform: scale(0.98); }
+}
 
 // ── SCANNING ─────────────────────────────────────────────
 .scanning {
@@ -671,6 +682,15 @@
 // (The sidebar is slimmed / swapped for the bottom tab bar in _globals.scss.)
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
+
+  // Leave room under the button so the floating lock (bottom-right) and the tab bar
+  // never sit on top of it, which made taps land on the wrong thing.
+  .analyze { margin-bottom: 84px; }
+
+  // Redrawing a blurred, spinning rainbow every frame keeps phones/tablets busy and
+  // makes taps feel stuck. Keep the crisp ring moving; hold the soft glow still.
+  .rb::after { animation: none; }
+  .rb::before { animation-duration: 9s; }
 }
 
 @media (max-width: 768px) {

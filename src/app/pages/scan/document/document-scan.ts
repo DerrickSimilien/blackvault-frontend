@@ -210,6 +210,7 @@ export class DocumentScan implements OnInit, OnDestroy {
   async startScan(): Promise<void> {
     const file = this.selectedFile();
     if (!file) return;
+    if (this.scanState() === 'scanning') return;   // ignore extra taps while a scan is starting
 
     // Free users get 2 scans; after that the subscribe modal appears instead.
     if (!this.subs.canScan()) {
@@ -217,8 +218,12 @@ export class DocumentScan implements OnInit, OnDestroy {
       return;
     }
 
+    // Switch to the "Analyzing…" screen right away and let it paint BEFORE any heavy
+    // work (reading/uploading the file), so a tap always gives instant feedback.
+    this.errorMessage.set('');
     this.scanState.set('scanning');
     this.scanProgress.set(0);
+    await this.nextPaint();
 
     try {
       const progressInterval = setInterval(() => {
@@ -267,6 +272,13 @@ export class DocumentScan implements OnInit, OnDestroy {
 
   async logout(): Promise<void> {
     await this.auth.logout();
+  }
+
+  /** Resolves after the browser has drawn the next frame. */
+  private nextPaint(): Promise<void> {
+    return new Promise(resolve =>
+      requestAnimationFrame(() => setTimeout(resolve, 0)),
+    );
   }
 
   private sleep(ms: number): Promise<void> {
