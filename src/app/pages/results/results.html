@@ -51,6 +51,10 @@
       <span class="breadcrumb__item breadcrumb__item--active">Results</span>
     </div>
 
+    @if (isLoading() || loadError()) {
+      <div class="theme-slot"><app-theme-toggle /></div>
+    }
+
     <!-- LOADING STATE -->
     @if (isLoading()) {
       <div class="loading-state">
@@ -92,6 +96,7 @@
         </div>
 
         <div class="report-header__right">
+          <app-theme-toggle />
           <app-notifications />
           <div class="export-wrapper">
             <button class="btn btn--outline" (click)="toggleExportMenu()">
@@ -136,7 +141,7 @@
 
       <!-- RISK SCORE BANNER -->
       <div class="risk-banner glass-card"
-           [style.border-color]="getRiskColor(report()!.riskLevel) + '44'"
+           [style.border-color]="getRiskBorder(report()!.riskLevel)"
            [style.background]="getRiskBg(report()!.riskLevel)">
         <div class="risk-ring">
           <svg class="risk-ring__svg" viewBox="0 0 128 128">
@@ -145,16 +150,16 @@
                 [id]="'ringGrad-' + report()!.riskLevel"
                 x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%"
-                      [attr.stop-color]="getRiskColor(report()!.riskLevel)"/>
+                      [style.stop-color]="getRiskColor(report()!.riskLevel)"/>
                 <stop offset="100%"
-                      [attr.stop-color]="getRiskColor(report()!.riskLevel)"
+                      [style.stop-color]="getRiskColor(report()!.riskLevel)"
                       stop-opacity="0.4"/>
               </linearGradient>
             </defs>
             <circle cx="64" cy="64"
                     [attr.r]="ringRadius"
                     fill="none"
-                    stroke="rgba(255,255,255,0.06)"
+                    class="risk-ring__track"
                     stroke-width="8"/>
             <circle cx="64" cy="64"
                     [attr.r]="ringRadius"
@@ -172,7 +177,7 @@
                   font-weight="800"
                   font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif"
                   letter-spacing="-1"
-                  [attr.fill]="getRiskColor(report()!.riskLevel)">
+                  [style.fill]="getRiskColor(report()!.riskLevel)">
               {{ animatedScore() }}
             </text>
             <text x="64" y="80"
@@ -180,7 +185,7 @@
                   dominant-baseline="middle"
                   font-size="10"
                   font-family="-apple-system, BlinkMacSystemFont, sans-serif"
-                  fill="rgba(255,255,255,0.3)">
+                  class="risk-ring__max">
               /100
             </text>
           </svg>
@@ -219,7 +224,7 @@
             <div class="score-bar">
               <div class="score-bar__info">
                 <span class="score-bar__label">Rule-Based</span>
-                <span class="score-bar__value" style="color: #7cf7ff">
+                <span class="score-bar__value" style="color: var(--accent)">
                   {{ report()!.scoreBreakdown!.ruleScore }}/100
                 </span>
               </div>
@@ -232,7 +237,7 @@
             <div class="score-bar">
               <div class="score-bar__info">
                 <span class="score-bar__label">AI Analysis</span>
-                <span class="score-bar__value" style="color: #b38bff">
+                <span class="score-bar__value" style="color: var(--accent-ai)">
                   {{ report()!.scoreBreakdown!.aiScore }}/100
                 </span>
               </div>
@@ -441,4 +446,7 @@
     } <!-- end @if report() -->
 
   </main>
+
+  <!-- BOTTOM TAB BAR (phones only) -->
+  <app-mobile-nav />
 </div>

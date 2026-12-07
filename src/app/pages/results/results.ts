@@ -6,6 +6,8 @@ import { ScanService } from '../../core/scan.service';
 import { ToastService } from '../../core/toast.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import jsPDF from 'jspdf';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 import html2canvas from 'html2canvas';
@@ -48,7 +50,7 @@ export interface ScanReport {
 @Component({
   selector: 'app-results',
   standalone: true,
-  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent],
+  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, MobileNavComponent],
   templateUrl: './results.html',
   styleUrl: './results.scss',
 })
@@ -214,21 +216,24 @@ export class Results implements OnInit, AfterViewInit {
     this.exportMenuOpen.set(!this.exportMenuOpen());
   }
 
+  // Colours come from CSS variables so they stay readable in BOTH day and night mode
+  // (see the .results-page block at the top of results.scss).
+  private riskVar(level: string): string {
+    return ['critical', 'high', 'medium', 'low', 'clean'].includes(level)
+      ? `var(--risk-${level})`
+      : 'var(--text)';
+  }
+
   getRiskColor(level: string): string {
-    const map: Record<string, string> = {
-      critical: '#ff3b3b', high: '#ff8c00',
-      medium: '#ffd36a', low: '#7cf7ff', clean: '#00e887',
-    };
-    return map[level] ?? '#fff';
+    return this.riskVar(level);
   }
 
   getRiskBg(level: string): string {
-    const map: Record<string, string> = {
-      critical: 'rgba(255,59,59,0.08)', high: 'rgba(255,140,0,0.08)',
-      medium: 'rgba(255,211,106,0.08)', low: 'rgba(124,247,255,0.08)',
-      clean: 'rgba(0,232,135,0.08)',
-    };
-    return map[level] ?? 'rgba(255,255,255,0.04)';
+    return `color-mix(in srgb, ${this.riskVar(level)} 12%, transparent)`;
+  }
+
+  getRiskBorder(level: string): string {
+    return `color-mix(in srgb, ${this.riskVar(level)} 40%, transparent)`;
   }
 
   getSeverityOrder(severity: string): number {
@@ -240,13 +245,11 @@ export class Results implements OnInit, AfterViewInit {
   }
 
   getSourceColor(source: FindingSource): string {
-    return source === 'ai' ? '#b38bff' : '#7cf7ff';
+    return source === 'ai' ? 'var(--src-ai)' : 'var(--src-rule)';
   }
 
   getSourceBg(source: FindingSource): string {
-    return source === 'ai'
-      ? 'rgba(179,139,255,0.12)'
-      : 'rgba(124,247,255,0.12)';
+    return `color-mix(in srgb, ${source === 'ai' ? 'var(--src-ai)' : 'var(--src-rule)'} 14%, transparent)`;
   }
 
   setTab(tab: 'findings' | 'recommendations' | 'metadata'): void {
@@ -412,7 +415,7 @@ export class Results implements OnInit, AfterViewInit {
     if (!el) return;
 
     const canvas = await html2canvas(el, {
-      backgroundColor: '#050507',
+      backgroundColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#f8fafc' : '#050507',
       scale: 2,
       useCORS: true,
     });
