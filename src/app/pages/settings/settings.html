@@ -48,7 +48,10 @@
         <h1 class="page-header__title">Settings</h1>
         <p class="page-header__sub">Manage your profile and preferences.</p>
       </div>
-      <app-notifications />
+      <div class="page-header__right">
+        <app-theme-toggle />
+        <app-notifications />
+      </div>
     </div>
 
     <!-- PROFILE SECTION -->
@@ -97,7 +100,7 @@
                 </button>
               </div>
               @if (nameError()) {
-                <p class="profile-field__error" role="alert" style="margin:10px 0 0;font-size:0.82rem;line-height:1.5;color:#ff6b6b;text-align:center;">⚠️ {{ nameError() }}</p>
+                <p class="profile-field__error" role="alert" style="margin:10px 0 0;font-size:0.82rem;line-height:1.5;color:var(--risk-critical);text-align:center;">⚠️ {{ nameError() }}</p>
               }
             </div>
           }
@@ -270,7 +273,7 @@
             </div>
             @if (confirmPassword()) {
               <p class="pw-match"
-                 [style.color]="newPassword() === confirmPassword() ? '#00e887' : '#ff3b3b'">
+                 [style.color]="newPassword() === confirmPassword() ? 'var(--risk-clean)' : 'var(--risk-critical)'">
                 {{ newPassword() === confirmPassword() ? '✓ Passwords match' : '✗ Passwords do not match' }}
               </p>
             }
@@ -307,12 +310,9 @@
       <div class="settings-row">
         <div class="settings-row__info">
           <p class="settings-row__label">Theme</p>
-          <p class="settings-row__sub">BlackVault uses a dark theme optimized for security work.</p>
+          <p class="settings-row__sub">Switch between day mode and night mode.</p>
         </div>
-        <div class="theme-badge">
-          <span class="theme-badge__dot"></span>
-          Dark Mode
-        </div>
+        <app-theme-toggle />
       </div>
 
       <div class="settings-divider"></div>
@@ -327,7 +327,7 @@
             <button class="accent-swatch"
                     [class.accent-swatch--active]="selectedAccent() === color.value"
                     [style.background]="color.bg"
-                    [style.border-color]="selectedAccent() === color.value ? color.value : 'rgba(255,255,255,0.08)'"
+                    [style.border-color]="selectedAccent() === color.value ? color.value : 'var(--border-soft)'"
                     (click)="selectAccent(color.value)"
                     [title]="color.label">
               <span class="accent-swatch__dot" [style.background]="color.value"></span>
@@ -392,24 +392,7 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="mobile-nav">
-    <button class="mobile-nav__item" routerLink="/dashboard">
-      <span class="mobile-nav__icon">⬡</span>
-      <span class="mobile-nav__label">Dashboard</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/scan/document">
-      <span class="mobile-nav__icon">📄</span>
-      <span class="mobile-nav__label">Scan</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/my-scans">
-      <span class="mobile-nav__icon">📋</span>
-      <span class="mobile-nav__label">My Scans</span>
-    </button>
-    <button class="mobile-nav__item mobile-nav__item--active">
-      <span class="mobile-nav__icon">⚙️</span>
-      <span class="mobile-nav__label">Settings</span>
-    </button>
-  </nav>
+  <!-- BOTTOM TAB BAR (phones only) -->
+  <app-mobile-nav />
 
 </div>

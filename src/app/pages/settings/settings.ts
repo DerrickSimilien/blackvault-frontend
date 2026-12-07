@@ -4,6 +4,8 @@ import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { SubscriptionSettingsComponent } from '../../shared/subscription-settings/subscription-settings.component';
 import {
   updateProfile,
@@ -18,7 +20,7 @@ import {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [RouterLink, NotificationsComponent, SubscriptionSettingsComponent],
+  imports: [RouterLink, NotificationsComponent, SubscriptionSettingsComponent, ThemeToggleComponent, MobileNavComponent],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })
@@ -76,16 +78,16 @@ export class Settings implements OnInit {
   passwordStrength = computed(() => {
     const pw = this.newPassword();
     if (!pw) return null;
-    if (pw.length < 6) return { label: 'Too short', color: '#ff3b3b', width: 20 };
-    if (pw.length < 8) return { label: 'Weak', color: '#ff8c00', width: 40 };
+    if (pw.length < 6) return { label: 'Too short', color: 'var(--risk-critical)', width: 20 };
+    if (pw.length < 8) return { label: 'Weak', color: 'var(--risk-high)', width: 40 };
     const hasUpper = /[A-Z]/.test(pw);
     const hasNumber = /[0-9]/.test(pw);
     const hasSpecial = /[^A-Za-z0-9]/.test(pw);
     const score = [hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
-    if (score === 0) return { label: 'Fair', color: '#ffd36a', width: 55 };
-    if (score === 1) return { label: 'Good', color: '#7cf7ff', width: 70 };
-    if (score === 2) return { label: 'Strong', color: '#00e887', width: 85 };
-    return { label: 'Very Strong', color: '#00e887', width: 100 };
+    if (score === 0) return { label: 'Fair', color: 'var(--risk-medium)', width: 55 };
+    if (score === 1) return { label: 'Good', color: 'var(--risk-low)', width: 70 };
+    if (score === 2) return { label: 'Strong', color: 'var(--risk-clean)', width: 85 };
+    return { label: 'Very Strong', color: 'var(--risk-clean)', width: 100 };
   });
 
   ngOnInit(): void {
