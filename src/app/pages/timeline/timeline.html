@@ -48,6 +48,7 @@
         </p>
       </div>
       <div class="page-header__right">
+        <app-theme-toggle />
         <app-notifications />
         @if (!isLoading() && scans().length > 0) {
           <div class="scan-count-badge">
@@ -106,20 +107,20 @@
               <!-- NODE ON THE LINE -->
               <div class="timeline-event__node"
                    [style.background]="getRiskColor(scan.riskLevel)"
-                   [style.box-shadow]="'0 0 12px ' + getRiskColor(scan.riskLevel) + ', 0 0 24px ' + getRiskColor(scan.riskLevel) + '66'">
+                   [style.box-shadow]="getNodeGlow(scan.riskLevel)">
               </div>
 
               <!-- CONNECTOR -->
               <div class="timeline-event__connector"
-                   [style.border-color]="getRiskColor(scan.riskLevel) + '44'">
+                   [style.border-color]="getRiskMix(scan.riskLevel, 40)">
               </div>
 
               <!-- CARD -->
               <div class="timeline-event__card glass-card"
                    [class.timeline-event__card--active]="activeIndex() === getGlobalIndex(gi, si)"
                    [style.border-color]="activeIndex() === getGlobalIndex(gi, si)
-                     ? getRiskColor(scan.riskLevel) + '88'
-                     : getRiskColor(scan.riskLevel) + '22'">
+                     ? getRiskMix(scan.riskLevel, 55)
+                     : getRiskMix(scan.riskLevel, 28)">
 
                 <!-- CARD HEADER -->
                 <div class="event-card__header">
@@ -220,24 +221,7 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAV -->
-  <nav class="mobile-nav">
-    <button class="mobile-nav__item" routerLink="/dashboard">
-      <span class="mobile-nav__icon">⬡</span>
-      <span class="mobile-nav__label">Dashboard</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/scan/document">
-      <span class="mobile-nav__icon">📄</span>
-      <span class="mobile-nav__label">Scan</span>
-    </button>
-    <button class="mobile-nav__item" routerLink="/my-scans">
-      <span class="mobile-nav__icon">📋</span>
-      <span class="mobile-nav__label">My Scans</span>
-    </button>
-    <button class="mobile-nav__item mobile-nav__item--active">
-      <span class="mobile-nav__icon">📜</span>
-      <span class="mobile-nav__label">Timeline</span>
-    </button>
-  </nav>
+  <!-- BOTTOM TAB BAR (phones only) -->
+  <app-mobile-nav />
 
 </div>

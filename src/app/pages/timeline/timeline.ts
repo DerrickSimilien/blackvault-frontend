@@ -5,6 +5,8 @@ import { AuthService } from '../../core/auth.service';
 import { ScanService } from '../../core/scan.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
+import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { ScanReport, Finding } from '../results/results';
 
 interface MonthGroup {
@@ -15,7 +17,7 @@ interface MonthGroup {
 @Component({
   selector: 'app-timeline',
   standalone: true,
-  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent],
+  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, MobileNavComponent],
   templateUrl: './timeline.html',
   styleUrl: './timeline.scss',
 })
@@ -101,21 +103,29 @@ export class Timeline implements OnInit, OnDestroy {
     return findings.filter(f => f.severity === severity).length;
   }
 
+  // Colours come from CSS variables so they stay readable in BOTH day and night mode
+  // (see the :host block at the top of timeline.scss).
+  private riskVar(level: string): string {
+    return ['critical', 'high', 'medium', 'low', 'clean'].includes(level)
+      ? `var(--risk-${level})`
+      : 'var(--text)';
+  }
+
   getRiskColor(level: string): string {
-    const map: Record<string, string> = {
-      critical: '#ff3b3b', high: '#ff8c00',
-      medium: '#ffd36a', low: '#7cf7ff', clean: '#00e887',
-    };
-    return map[level] ?? '#fff';
+    return this.riskVar(level);
   }
 
   getRiskBg(level: string): string {
-    const map: Record<string, string> = {
-      critical: 'rgba(255,59,59,0.08)', high: 'rgba(255,140,0,0.08)',
-      medium: 'rgba(255,211,106,0.08)', low: 'rgba(124,247,255,0.08)',
-      clean: 'rgba(0,232,135,0.08)',
-    };
-    return map[level] ?? 'rgba(255,255,255,0.04)';
+    return this.getRiskMix(level, 12);
+  }
+
+  /** The risk colour at a given strength (percent), blended with transparent. */
+  getRiskMix(level: string, percent: number): string {
+    return `color-mix(in srgb, ${this.riskVar(level)} ${percent}%, transparent)`;
+  }
+
+  getNodeGlow(level: string): string {
+    return `0 0 12px ${this.riskVar(level)}, 0 0 24px ${this.getRiskMix(level, 40)}`;
   }
 
   getRiskIcon(level: string): string {
