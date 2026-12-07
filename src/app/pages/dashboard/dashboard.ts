@@ -55,9 +55,8 @@ export class Dashboard implements OnInit {
   displayName = computed(() => {
     const user = this.currentUser();
     if (!user) return 'there';
-    if (user.displayName) {
-      const parts = user.displayName.trim().split(' ');
-      return parts[0];
+    if (user.displayName?.trim()) {
+      return user.displayName.trim().replace(/\s+/g, ' ');   // full name
     }
     return user.email?.split('@')[0] ?? 'there';
   });
