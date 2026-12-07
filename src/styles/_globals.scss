@@ -36,8 +36,8 @@ html, body {
 
   // Text
   --bv-text-primary:   #ffffff;
-  --bv-text-secondary: rgba(255, 255, 255, 0.55);
-  --bv-text-tertiary:  rgba(255, 255, 255, 0.3);
+  --bv-text-secondary: #ffffff;
+  --bv-text-tertiary:  rgba(255, 255, 255, 0.88);
   --bv-text-heading:   #ffffff;
 
   // Borders
@@ -48,13 +48,13 @@ html, body {
   // Nav / mobile
   --bv-mobile-nav-bg:  rgba(5, 5, 7, 0.95);
   --bv-mobile-nav-border: rgba(255, 255, 255, 0.08);
-  --bv-mobile-nav-text:   rgba(255, 255, 255, 0.4);
+  --bv-mobile-nav-text:   rgba(255, 255, 255, 0.85);
 
   // Sidebar
   --bv-sidebar-item-active-bg:   rgba(124, 247, 255, 0.08);
   --bv-sidebar-item-active-text: #7cf7ff;
   --bv-sidebar-item-hover-bg:    rgba(255, 255, 255, 0.04);
-  --bv-sidebar-item-text:        rgba(255, 255, 255, 0.5);
+  --bv-sidebar-item-text:        rgba(255, 255, 255, 0.92);
 
   // Glass card
   --bv-glass-bg:       rgba(255, 255, 255, 0.03);
@@ -62,7 +62,7 @@ html, body {
 
   // Chart
   --bv-chart-grid:     rgba(255, 255, 255, 0.05);
-  --bv-chart-label:    rgba(255, 255, 255, 0.2);
+  --bv-chart-label:    rgba(255, 255, 255, 0.85);
   --bv-chart-tooltip:  rgba(10, 10, 14, 0.92);
 
   // Underglow (body::before)
@@ -91,8 +91,8 @@ html, body {
 
   // Text — deep slate ink
   --bv-text-primary:   #0f172a;
-  --bv-text-secondary: rgba(15, 23, 42, 0.68);
-  --bv-text-tertiary:  rgba(15, 23, 42, 0.52);
+  --bv-text-secondary: #05070d;
+  --bv-text-tertiary:  #1a2030;
   --bv-text-heading:   #0b1220;
 
   // Borders — fine hairlines
@@ -103,13 +103,13 @@ html, body {
   // Nav / mobile
   --bv-mobile-nav-bg:  rgba(255, 255, 255, 0.97);
   --bv-mobile-nav-border: rgba(15, 23, 42, 0.1);
-  --bv-mobile-nav-text:   rgba(15, 23, 42, 0.55);
+  --bv-mobile-nav-text:   #1a2030;
 
   // Sidebar
   --bv-sidebar-item-active-bg:   rgba(8, 145, 178, 0.1);
   --bv-sidebar-item-active-text: #0e7490;
   --bv-sidebar-item-hover-bg:    rgba(15, 23, 42, 0.04);
-  --bv-sidebar-item-text:        rgba(15, 23, 42, 0.65);
+  --bv-sidebar-item-text:        #05070d;
 
   // Glass card → solid white card
   --bv-glass-bg:       #ffffff;
@@ -117,7 +117,7 @@ html, body {
 
   // Chart
   --bv-chart-grid:     rgba(15, 23, 42, 0.07);
-  --bv-chart-label:    rgba(15, 23, 42, 0.55);
+  --bv-chart-label:    #1a2030;
   --bv-chart-tooltip:  rgba(255, 255, 255, 0.98);
 
   // No underglow in light mode
@@ -195,7 +195,7 @@ body::before {
     }
 
     &__logout {
-      color: rgba(15, 23, 42, 0.6) !important;
+      color: #05070d !important;
       border-color: rgba(15, 23, 42, 0.14) !important;
 
       &:hover {
@@ -290,7 +290,7 @@ body::before {
   .welcome__badge {
     background: #ffffff !important;
     border-color: var(--bv-border) !important;
-    color: rgba(15, 23, 42, 0.7) !important;
+    color: #05070d !important;
 
     .welcome__badge-dot {
       background: #00e887 !important;
