@@ -2,8 +2,9 @@
 
   <!-- BELL BUTTON -->
   <button class="notif-bell"
-          (click)="notifService.toggle()"
+          (click)="onToggle()"
           [class.notif-bell--active]="notifService.isOpen()"
+          aria-label="Notifications"
           title="Notifications">
     🔔
     @if (notifService.unreadCount() > 0) {
@@ -15,7 +16,7 @@
 
   <!-- DROPDOWN PANEL -->
   @if (notifService.isOpen()) {
-    <div class="notif-panel">
+    <div class="notif-panel" popover="manual">
 
       <div class="notif-panel__header">
         <span class="notif-panel__title">Notifications</span>

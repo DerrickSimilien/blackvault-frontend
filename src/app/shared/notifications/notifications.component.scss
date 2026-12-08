@@ -19,6 +19,7 @@
   justify-content: center;
   transition: all 0.2s;
   color: rgba(255,255,255,0.7);
+  touch-action: manipulation;
 
   &:hover {
     background: rgba(255,255,255,0.08);
@@ -31,6 +32,28 @@
     border-color: rgba(124,247,255,0.3);
     color: #7cf7ff;
   }
+}
+
+// Day mode: make the bell button visible on a light header
+:host-context([data-theme='light']) .notif-bell {
+  border-color: rgba(5,7,13,0.18);
+  background: rgba(5,7,13,0.04);
+  color: #05070d;
+
+  &:hover {
+    background: rgba(5,7,13,0.09);
+    border-color: rgba(5,7,13,0.35);
+    color: #05070d;
+  }
+
+  &--active {
+    background: rgba(5,7,13,0.1);
+    border-color: #05070d;
+    color: #05070d;
+  }
+}
+:host-context([data-theme='light']) .notif-badge {
+  border-color: #f8fafc;
 }
 
 // ── UNREAD BADGE ──────────────────────────────────────────
@@ -60,11 +83,21 @@
 
 // ── PANEL ─────────────────────────────────────────────────
 .notif-panel {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 340px;
-  max-height: 480px;
+  // Shown in the browser "top layer" (popover) so no parent can clip it, and
+  // positioned against the screen. TS sets --notif-top/right/width/max-h.
+  position: fixed;
+  inset: auto;
+  top: var(--notif-top, 70px);
+  right: var(--notif-right, 12px);
+  left: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: var(--notif-width, 340px);
+  max-width: calc(100vw - 24px);
+  max-height: var(--notif-max-h, 480px);
+  visibility: hidden; // revealed by TS once it has been positioned
+  color: #fff;
   display: flex;
   flex-direction: column;
   z-index: 9999;
@@ -87,10 +120,14 @@
     0 0 72px rgba(255,91,214,0.08),
     0 32px 80px rgba(0,0,0,0.9);
 
+  &.is-ready { visibility: visible; }
+
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
     padding: 16px 18px 12px;
     border-bottom: 1px solid rgba(255,255,255,0.06);
     flex-shrink: 0;
@@ -105,7 +142,8 @@
 
   &__actions {
     display: flex;
-    gap: 8px;
+    gap: 14px;
+    flex-wrap: wrap;
   }
 }
 
@@ -118,15 +156,17 @@
 .notif-action-btn {
   background: transparent;
   border: none;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.7);
   transition: color 0.15s;
   font-family: inherit;
-  padding: 2px 0;
+  padding: 4px 0;
+  white-space: nowrap;
+  touch-action: manipulation;
 
-  &:hover { color: rgba(255,255,255,0.8); }
+  &:hover { color: #fff; }
   &--danger:hover { color: #ff3b3b; }
 }
 
@@ -141,14 +181,17 @@
   background: #0a0a0f;
 
   &__icon { font-size: 2rem; opacity: 0.4; }
-  &__text { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.5); }
-  &__sub  { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+  &__text { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.85); }
+  &__sub  { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
 }
 
 // ── NOTIFICATION LIST ─────────────────────────────────────
 .notif-list {
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
+  min-height: 0;
   background: #0a0a0f;
 
   &::-webkit-scrollbar { width: 4px; }
@@ -213,7 +256,7 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: #fff;
-    margin-bottom: 3px;
+    margin: 0 0 3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -221,13 +264,15 @@
 
   &__message {
     font-size: 0.75rem;
-    color: rgba(255,255,255,0.45);
+    color: rgba(255,255,255,0.78);
     line-height: 1.4;
+    margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    overflow-wrap: anywhere;
   }
 
   &__meta {
@@ -239,7 +284,7 @@
 
   &__time {
     font-size: 0.68rem;
-    color: rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.6);
   }
 
   &__risk {
@@ -262,8 +307,6 @@
 }
 
 .notif-item {
-  // existing styles...
-
   &--clickable {
     cursor: pointer;
 
@@ -274,7 +317,7 @@
 
   &__arrow {
     flex-shrink: 0;
-    color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.55);
     font-size: 0.875rem;
     transition: color 0.15s;
     padding: 4px;
@@ -282,10 +325,35 @@
   }
 }
 
-// ── MOBILE ────────────────────────────────────────────────
-@media (max-width: 768px) {
+// ── TABLET + PHONE ────────────────────────────────────────
+// The component measures the bell (see positionPanel() in the .ts) and sets
+// --notif-width / --notif-right so the panel always sits fully on screen with
+// a 12px margin, no matter where the bell is in the header.
+@media (max-width: 1100px) {
+  .notif-item {
+    padding: 14px 16px;
+
+    // allow long titles to wrap instead of being cut off ("CLEAN R…")
+    &__title {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@media (max-width: 480px) {
   .notif-panel {
-    right: -80px;
-    width: 300px;
+    border-radius: 14px;
+
+    &__header { padding: 14px 14px 10px; }
+  }
+
+  .notif-item {
+    padding: 12px 14px;
+    gap: 10px;
   }
 }
