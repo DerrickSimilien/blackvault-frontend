@@ -5,6 +5,7 @@ import { ScanService } from '../../../core/scan.service';
 import { NotificationService } from '../../../core/notification.service';
 import { MobileNavComponent } from '../../../shared/mobile-nav/mobile-nav.component';
 import { NotificationsComponent } from '../../../shared/notifications/notifications.component';
+import { HomeButtonComponent } from '../../../shared/home-button/home-button.component';
 import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.component';
 import { PdfPreviewComponent, preloadPdfjs } from '../../../shared/pdf-preview/pdf-preview.component';
 import { SubscriptionService } from '../../../core/subscription.service';
@@ -15,7 +16,7 @@ type PreviewKind = 'none' | 'pdf' | 'text' | 'image' | 'unavailable';
 @Component({
   selector: 'app-document-scan',
   standalone: true,
-  imports: [RouterLink, NotificationsComponent, ThemeToggleComponent, PdfPreviewComponent, MobileNavComponent],
+  imports: [RouterLink, NotificationsComponent, ThemeToggleComponent, HomeButtonComponent, PdfPreviewComponent, MobileNavComponent],
   templateUrl: './document-scan.html',
   styleUrl: './document-scan.scss',
 })

@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth.service';
 import { ScanService } from '../../core/scan.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { HomeButtonComponent } from '../../shared/home-button/home-button.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { ScanReport, Finding } from '../results/results';
@@ -17,7 +18,7 @@ interface MonthGroup {
 @Component({
   selector: 'app-timeline',
   standalone: true,
-  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, MobileNavComponent],
+  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, HomeButtonComponent, MobileNavComponent],
   templateUrl: './timeline.html',
   styleUrl: './timeline.scss',
 })

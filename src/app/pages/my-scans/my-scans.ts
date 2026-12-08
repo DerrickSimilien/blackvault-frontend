@@ -6,6 +6,7 @@ import { ScanService } from '../../core/scan.service';
 import { ToastService } from '../../core/toast.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { HomeButtonComponent } from '../../shared/home-button/home-button.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { ScanReport } from '../results/results';
@@ -16,7 +17,7 @@ type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
 @Component({
   selector: 'app-my-scans',
   standalone: true,
-  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, MobileNavComponent],
+  imports: [RouterLink, DatePipe, UpperCasePipe, NotificationsComponent, ThemeToggleComponent, HomeButtonComponent, MobileNavComponent],
   templateUrl: './my-scans.html',
   styleUrl: './my-scans.scss',
 })

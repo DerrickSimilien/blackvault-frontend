@@ -4,6 +4,7 @@ import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 import { NotificationService } from '../../core/notification.service';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { HomeButtonComponent } from '../../shared/home-button/home-button.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { SubscriptionSettingsComponent } from '../../shared/subscription-settings/subscription-settings.component';
@@ -20,7 +21,7 @@ import {
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [RouterLink, NotificationsComponent, SubscriptionSettingsComponent, ThemeToggleComponent, MobileNavComponent],
+  imports: [RouterLink, NotificationsComponent, SubscriptionSettingsComponent, ThemeToggleComponent, HomeButtonComponent, MobileNavComponent],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

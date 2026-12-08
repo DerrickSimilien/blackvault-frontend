@@ -623,7 +623,8 @@ body::before {
   .trend-card,
   .recent__empty,
   .welcome__badge,
-  .welcome__right .theme-toggle {
+  .welcome__right .theme-toggle,
+  .welcome__right .home-btn {
     position: relative;
   }
 
@@ -635,7 +636,8 @@ body::before {
   .trend-card::after,
   .recent__empty::after,
   .welcome__badge::after,
-  .welcome__right .theme-toggle::after {
+  .welcome__right .theme-toggle::after,
+  .welcome__right .home-btn::after {
     content: '';
     position: absolute;
     inset: -1px;
@@ -659,6 +661,7 @@ body::before {
   .recent__empty::before,
   .welcome__badge::before,
   .welcome__right .theme-toggle::before,
+  .welcome__right .home-btn::before,
   .sidebar::before,
   .mobile-nav::before {
     content: '';
@@ -691,7 +694,8 @@ body::before {
 
   // small pieces get a slightly faster, thinner outline
   .welcome__badge::before,
-  .welcome__right .theme-toggle::before { padding: 1.5px; animation-duration: 3.5s; }
+  .welcome__right .theme-toggle::before,
+  .welcome__right .home-btn::before { padding: 1.5px; animation-duration: 3.5s; }
 
   // the sidebar / tab bar edge is long, so give it a slower, square-cornered ring
   .mobile-nav::before {
@@ -727,7 +731,8 @@ body::before {
   .xt__card:hover::before, .xt__card:active::before,
   .recent-item:hover::before, .recent-item:active::before,
   .welcome__badge:hover::before,
-  .welcome__right .theme-toggle:hover::before {
+  .welcome__right .theme-toggle:hover::before,
+  .welcome__right .home-btn:hover::before {
     padding: 3px;
     background: var(--bv-ring-full);
     filter: var(--bv-ring-glow-hover);
@@ -742,6 +747,7 @@ body::before {
     .recent__empty::before,
     .welcome__badge::before,
     .welcome__right .theme-toggle::before,
+  .welcome__right .home-btn::before,
     .sidebar::before,
     .mobile-nav::before { animation: none; }
   }
@@ -770,7 +776,8 @@ body::before {
   .xt__card:hover, .xt__card:active,
   .recent-item:hover, .recent-item:active,
   .welcome__badge:hover,
-  .welcome__right .theme-toggle:hover {
+  .welcome__right .theme-toggle:hover,
+  .welcome__right .home-btn:hover {
     border-color: rgba(0, 0, 0, 0.9) !important;
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.85),
@@ -785,7 +792,8 @@ html:not([data-theme="light"]) .dashboard {
   .xt__card:hover, .xt__card:active,
   .recent-item:hover, .recent-item:active,
   .welcome__badge:hover,
-  .welcome__right .theme-toggle:hover {
+  .welcome__right .theme-toggle:hover,
+  .welcome__right .home-btn:hover {
     box-shadow:
       0 0 22px rgba(179, 139, 255, 0.35),
       0 0 44px rgba(255, 91, 214, 0.18);

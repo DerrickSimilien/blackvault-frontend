@@ -6,6 +6,7 @@ import { ScanService } from '../../core/scan.service';
 import { NotificationService } from '../../core/notification.service';
 import { MobileNavComponent } from '../../shared/mobile-nav/mobile-nav.component';
 import { NotificationsComponent } from '../../shared/notifications/notifications.component';
+import { HomeButtonComponent } from '../../shared/home-button/home-button.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { ExtraScanToolsComponent } from '../../shared/extra-scan-tools/extra-scan-tools.component';
 import { ScanReport } from '../results/results';
@@ -30,7 +31,7 @@ interface ChartPoint {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, DatePipe, NotificationsComponent, ThemeToggleComponent, ExtraScanToolsComponent, MobileNavComponent],
+  imports: [RouterLink, DatePipe, NotificationsComponent, ThemeToggleComponent, HomeButtonComponent, ExtraScanToolsComponent, MobileNavComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
