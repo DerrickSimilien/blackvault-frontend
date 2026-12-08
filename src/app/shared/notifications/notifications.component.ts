@@ -29,6 +29,18 @@ export class NotificationsComponent implements OnInit {
     }
   }
 
+  // X button inside the panel
+  onClose(event: Event): void {
+    event.stopPropagation();
+    this.notifService.close();
+  }
+
+  // Escape key also closes the panel
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.notifService.isOpen()) this.notifService.close();
+  }
+
   @HostListener('window:resize')
   @HostListener('window:orientationchange')
   onResize(): void {
@@ -49,7 +61,6 @@ export class NotificationsComponent implements OnInit {
       }
     } catch { /* older browsers: falls back to fixed positioning */ }
 
-    const margin = 12;
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
 
@@ -61,6 +72,8 @@ export class NotificationsComponent implements OnInit {
 
     const bellRect = bell.getBoundingClientRect();
     const compact = vw <= 1100;
+    // 18px on phones/tablets lines the panel up with the page's content edge
+    const margin = compact ? 18 : 12;
     const maxWidth = compact ? 420 : 340;
     const width = Math.max(240, Math.min(boundRight - boundLeft - margin * 2, maxWidth));
 
